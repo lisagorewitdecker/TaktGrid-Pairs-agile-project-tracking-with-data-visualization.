@@ -3,7 +3,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectService, Project, ProjectStatus } from '../../services/project.service';
 import { AuthService } from '../../services/auth.service';
-import { KanbanBoardComponent } from '../kanban-board/kanban-board.component';
+import { KanbanBoardComponent } from './kanban-board.component';
 
 @Component({
   selector: 'app-project-dashboard',
