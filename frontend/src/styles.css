@@ -6,7 +6,8 @@
 body, html {
   margin: 0;
   padding: 0;
-  height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #020617;
   color: #f8fafc;
@@ -114,9 +115,13 @@ main {
 }
 
 /* Buttons & Inputs */
-button {
-  cursor: pointer;
-  font: inherit;
+button,
+input,
+select,
+textarea,
+a.btn {
+  min-height: 44px;
+  max-width: 100%;
 }
 
 button.bg-indigo-600 {
@@ -214,4 +219,10 @@ article p {
   font: inherit;
   margin-top: 0.35rem;
   margin-bottom: 1rem;
+}
+.responsive-scroll-x {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
