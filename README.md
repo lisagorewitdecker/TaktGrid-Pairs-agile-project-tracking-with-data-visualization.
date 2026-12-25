@@ -57,10 +57,10 @@ Requires Node.js 24.15 or newer (Node 24 LTS is used by CI and the Docker images
 
 ```bash
 npm install   # installs backend and frontend dependencies
-npm run dev   # starts the API on http://localhost:5000 and Angular on http://localhost:4200
+npm run dev   # starts the API (port 5000 by default; automatically chooses a free port if busy) and Angular on http://localhost:4200
 ```
 
-If `MONGODB_URI` is not set (environment or `backend/.env`), `npm run dev` starts a local MongoDB automatically (via `mongodb-memory-server`, data kept in `backend/.mongo-data`) and seeds demo accounts on first run: `lgorewit@gmail.com` / `Password123!` (Admin) and `prod@taktgrid.net` / `Password123!`. Press `Ctrl+C` to stop everything.
+The API port comes from the `PORT` environment variable, then `backend/.env`, then defaults to `5000`; if that port is occupied, the dev launcher finds a free port and configures Angular's API proxy automatically. If `MONGODB_URI` is not set (environment or `backend/.env`), `npm run dev` starts a local MongoDB automatically (via `mongodb-memory-server`, data kept in `backend/.mongo-data`) and seeds demo accounts on first run: `lgorewit@gmail.com` / `Password123!` (Admin) and `prod@taktgrid.net` / `Password123!`. Press `Ctrl+C` to stop everything.
 
 Other root scripts: `npm run build`, `npm test`, `npm run seed`, `npm run dev:backend`, `npm run dev:frontend`, `npm run mail` / `npm run mail:stop` (local Mailpit SMTP server). In `backend/`, `npm run dev`, `npm run seed` and `npm run start:local` use the same local MongoDB fallback; `npm start` is the production entry point and always requires `MONGODB_URI`.
 
@@ -88,8 +88,8 @@ Password rules (sign-up and password reset): at least 8 characters with an upper
 | Service                  | URL / address                              | Notes                                                       |
 |--------------------------|--------------------------------------------|-------------------------------------------------------------|
 | Web app (Angular)        | http://localhost:4200                      | Pages: `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/projects`, `/analytics` |
-| Backend API              | http://localhost:5000/api                  | Proxied from the web app at http://localhost:4200/api        |
-| API docs (Swagger UI)    | http://localhost:5000/api/docs             | Served from `backend/src/docs/swagger.yaml`                  |
+| Backend API              | http://localhost:5000/api by default       | The dev launcher logs the actual URL if it selects a fallback port; proxied from the web app at http://localhost:4200/api |
+| API docs (Swagger UI)    | http://localhost:5000/api/docs by default  | Served from `backend/src/docs/swagger.yaml`; use the selected fallback port if applicable |
 | Local MongoDB            | `mongodb://127.0.0.1:27018/taktgrid`       | Started by `npm run dev` when `MONGODB_URI` is unset; data in `backend/.mongo-data`; port configurable with `LOCAL_MONGO_PORT` |
 | Mailpit SMTP             | `localhost:1025`                           | Started with `npm run mail` (needs Docker running)           |
 | Mailpit inbox            | http://localhost:8025                      | Read password-reset emails here                              |
@@ -180,7 +180,7 @@ Generate JWT secrets with `openssl rand -base64 32`. Docker Compose requires `JW
 
 - **"Another local MongoDB (PID …) is already using …/.mongo-data"**: TaktGrid is already running in another terminal or IDE run. Use that copy at http://localhost:4200, or stop it with `Ctrl+C` there (or the `kill <PID>` command shown) and start again.
 - **`npm run mail` fails**: start Docker Desktop first.
-- **API calls reach the wrong server**: another program may be using port 5000 (for example a local Docker registry). Stop it or set a different `PORT`, and update `frontend/proxy.conf.json` to match.
+- **API calls reach the wrong server**: `npm run dev` automatically selects a free backend port and configures the Angular proxy. It uses `PORT` from the environment, then `backend/.env`, then `5000`; the selected API URL is printed at startup. For a manually started frontend, set `TAKTGRID_API_PORT` to the backend port (defaults to `5000`).
 - **Reset email never arrives**: check that Mailpit is running (http://localhost:8025 opens) and that `SMTP_HOST`/`SMTP_PORT` in `backend/.env` match it; the backend log shows SMTP errors.
 
 ### Manual setup
@@ -205,7 +205,7 @@ npm --prefix backend start
 
 Set the two generated values as distinct `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values in `backend/.env`. Do not commit this local file.
 
-The API listens on port `5000` by default and requires MongoDB. Angular proxies `/api` requests to `http://localhost:5000` through `frontend/proxy.conf.json`; this proxy is for local development only. The SSR server accepts `localhost` and `127.0.0.1` by default; configure trusted production hostnames in `frontend/angular.json`. The compose file is present but is not documented as a runnable deployment configuration because its referenced container setup is incomplete.
+The API listens on port `5000` by default and requires MongoDB. Angular proxies `/api` requests to `http://127.0.0.1:5000` through `frontend/proxy.conf.cjs`; set `TAKTGRID_API_PORT` to match a manually started backend on another port. The root `npm run dev` launcher checks the configured API port, falls back to a free port when needed, and supplies that port to the proxy automatically. This proxy is for local development only. The SSR server accepts `localhost` and `127.0.0.1` by default; configure trusted production hostnames in `frontend/angular.json`. The compose file is present but is not documented as a runnable deployment configuration because its referenced container setup is incomplete.
 
 ### Legacy identifiers
 
